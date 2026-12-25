@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrostyTree — Sudeeksha's Tree</title>
+  <style>
+    :root {
+      --bg: #f3f1ea;
+      --surface: #fbfaf6;
+      --ink: #17261f;
+      --muted: #58665e;
+      --forest: #1f3b2e;
+      --forest-dark: #152920;
+      --line: #d7d3c7;
+      --accent: #b88b3a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, input, textarea, select {
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--forest);
+      color: #fff;
+      border-color: var(--forest);
+    }
+
+    .btn.primary:hover { background: var(--forest-dark); }
+
+    main {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .stage {
+      background: radial-gradient(circle at top, #ffffff, #e7e3d6);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(23, 38, 31, 0.06);
+    }
+
+    .tree-wrap {
+      position: relative;
+      width: 240px;
+      height: 250px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .star {
+      position: absolute;
+      top: 6px;
+      color: var(--accent);
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .tree-tier {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: solid transparent;
+      border-right: solid transparent;
+      border-bottom: solid var(--forest);
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.12));
+    }
+
+    .tier-1 { border-left-width: 48px; border-right-width: 48px; border-bottom-width: 72px; top: 34px; }
+    .tier-2 { border-left-width: 72px; border-right-width: 72px; border-bottom-width: 88px; top: 76px; }
+    .tier-3 { border-left-width: 98px; border-right-width: 98px; border-bottom-width: 102px; top: 126px; }
+
+    .trunk {
+      position: absolute;
+      bottom: 8px;
+      width: 36px;
+      height: 28px;
+      background: #6a472b;
+      border-radius: 4px;
+    }
+
+    .tree-title {
+      margin: 6px 0 4px;
+      font-size: 1.9rem;
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-family: system-ui, sans-serif;
+      font-size: 0.92rem;
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .gift-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .box-preview {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      position: relative;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .box-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0 18px;
+      background: var(--ribbon, #d4af37);
+    }
+
+    .box-preview::after {
+      content: "";
+      position: absolute;
+      inset: 18px 0;
+      background: var(--ribbon, #d4af37);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+
+    .share-box {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .share-box input { flex: 1 1 240px; }
+
+    .status {
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      color: var(--forest);
+      min-height: 1.2em;
+    }
+
+    .locked-note {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #ece8dc;
+      font-family: system-ui, sans-serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">FrostyTree</div>
+    <div class="toolbar">
+      <button class="btn" id="shareBtn" type="button">Share</button>
+      <button class="btn" id="newTreeBtn" type="button">New tree</button>
+      <button class="btn primary" id="unlockBtn" type="button">Unlock (3322)</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="tree-wrap" aria-hidden="true">
+        <div class="star">★</div>
+        <div class="tree-tier tier-1"></div>
+        <div class="tree-tier tier-2"></div>
+        <div class="tree-tier tier-3"></div>
+        <div class="trunk"></div>
+      </div>
+      <h1 class="tree-title" id="treeTitle">Sudeeksha's Tree</h1>
+      <div class="meta" id="giftCount">0 gifts under the tree</div>
+      <div class="gifts-grid" id="giftsGrid"></div>
+    </section>
+
+    <section class="panel" id="sharePanel" hidden>
+      <strong>Share Sudeeksha's Tree</strong>
+      <div class="share-box">
+        <input id="shareUrlInput" type="text" readonly />
+        <button class="btn" id="copyLinkBtn" type="button">Copy link</button>
+        <a class="btn" id="whatsappShare" target="_blank" rel="noopener">WhatsApp</a>
+        <button class="btn" id="instagramShare" type="button">Instagram</button>
+      </div>
+      <div class="meta">Friends can drop gifts on the public link. Only viewers with passcode <code>3322</code> can read messages.</div>
+    </section>
+
+    <section class="panel" id="createTreePanel" hidden>
+      <strong>Create a new tree</strong>
+      <div class="row">
+        <label>
+          Tree slug (URL)
+          <input id="slugInput" type="text" placeholder="e.g. sudeeksha-tree" />
+        </label>
+        <label>
+          Display name
+          <input id="titleInput" type="text" placeholder="e.g. Sudeeksha's Tree" />
+        </label>
+      </div>
+      <div>
+        <button class="btn primary" id="saveTreeBtn" type="button">Open new tree</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <strong>Leave a gift for Sudeeksha</strong>
+      <div class="row">
+        <label>
+          Your name
+          <input id="senderInput" type="text" maxlength="60" placeholder="Who is this from?" />
+        </label>
+        <label>
+          Box color
+          <select id="boxColorInput">
+            <option value="#b83227">Crimson</option>
+            <option value="#1f3b2e">Forest</option>
+            <option value="#2b5b84">Midnight Blue</option>
+            <option value="#9b5de5">Plum</option>
+            <option value="#c97a2b">Amber</option>
+          </select>
+        </label>
+        <label>
+          Ribbon color
+          <select id="ribbonColorInput">
+            <option value="#d4af37">Brass</option>
+            <option value="#f5f3eb">Ivory</option>
+            <option value="#d98a9c">Rose</option>
+            <option value="#17261f">Charcoal</option>
+          </select>
+        </label>
+      </div>
+      <label>
+        Message (hidden until unlocked with 3322)
+        <textarea id="messageInput" rows="3" maxlength="400" placeholder="Write your note for Sudeeksha..."></textarea>
+      </label>
+      <div class="share-box">
+        <button class="btn primary" id="leaveGiftBtn" type="button">Leave it under the tree</button>
+        <span class="status" id="statusText"></span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PASSCODE = "3322";
+    const DEFAULT_SLUG = "sudeeksha-tree";
+    const DEFAULT_TITLE = "Sudeeksha's Tree";
+    const params = new URLSearchParams(window.location.search);
+
+    let treeSlug = (params.get("tree") || DEFAULT_SLUG)
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]/g, "-") || DEFAULT_SLUG;
+
+    let unlocked = params.get("pass") === PASSCODE;
+
+    const storageKey = () => `frostytree:${treeSlug}`;
+
+    function loadTreeData() {
+      try {
+        const raw = localStorage.getItem(storageKey());
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        title: treeSlug === DEFAULT_SLUG ? DEFAULT_TITLE : `${treeSlug.replace(/-/g, " ")} Tree`,
+        gifts: []
+      };
+    }
+
+    function saveTreeData(data) {
+      localStorage.setItem(storageKey(), JSON.stringify(data));
+    }
+
+    function publicTreeUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tree", treeSlug);
+      url.searchParams.delete("pass");
+      return url.toString();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function render() {
+      const data = loadTreeData();
+      document.getElementById("treeTitle").textContent = data.title;
+      document.title = `FrostyTree — ${data.title}`;
+      document.getElementById("giftCount").textContent =
+        `${data.gifts.length} ${data.gifts.length === 1 ? "gift" : "gifts"} under the tree`;
+
+      const shareUrl = publicTreeUrl();
+      document.getElementById("shareUrlInput").value = shareUrl;
+      document.getElementById("whatsappShare").href =
+        `https://wa.me/?text=${encodeURIComponent(`Leave a gift under ${data.title}: ${shareUrl}`)}`;
+
+      const unlockBtn = document.getElementById("unlockBtn");
+      unlockBtn.textContent = unlocked ? "Unlocked (3322)" : "Unlock (3322)";
+
+      const grid = document.getElementById("giftsGrid");
+      grid.innerHTML = "";
+
+      data.gifts.forEach((gift, idx) => {
+        const card = document.createElement("div");
+        card.className = "gift-card";
+        card.innerHTML = `
+          <div class="box-preview" style="background:${gift.boxColor};--ribbon:${gift.ribbonColor};"></div>
+          <div class="meta"><strong>Gift #${idx + 1}</strong></div>
+          ${
+            unlocked
+              ? `<div style="margin-top:6px;font-family:system-ui,sans-serif;font-size:0.88rem;">
+                   <strong>From:</strong> ${escapeHtml(gift.sender || "Anonymous")}<br/>
+                   <span>${escapeHtml(gift.message)}</span>
+                 </div>`
+              : `<div class="locked-note" style="margin-top:6px;">Locked — enter 3322 to view</div>`
+          }
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("leaveGiftBtn").addEventListener("click", () => {
+      const sender = document.getElementById("senderInput").value.trim();
+      const message = document.getElementById("messageInput").value.trim();
+      const boxColor = document.getElementById("boxColorInput").value;
+      const ribbonColor = document.getElementById("ribbonColorInput").value;
+      const status = document.getElementById("statusText");
+
+      if (!message) {
+        status.textContent = "Write a short message first.";
+        return;
+      }
+
+      const data = loadTreeData();
+      data.gifts.push({
+        sender,
+        message,
+        boxColor,
+        ribbonColor,
+        createdAt: new Date().toISOString()
+      });
+      saveTreeData(data);
+
+      document.getElementById("messageInput").value = "";
+      status.textContent = "Gift saved under Sudeeksha's Tree.";
+      render();
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      if (unlocked) {
+        unlocked = false;
+        render();
+        return;
+      }
+      const attempt = prompt("Enter passcode to view gifts:");
+      if (attempt === PASSCODE) {
+        unlocked = true;
+        render();
+      } else if (attempt !== null) {
+        alert("Incorrect passcode.");
+      }
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const panel = document.getElementById("sharePanel");
+      const url = publicTreeUrl();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url });
+          return;
+        } catch (_) {}
+      }
+      panel.hidden = !panel.hidden;
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      const url = publicTreeUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        document.getElementById("statusText").textContent = "Link copied.";
+      } catch (_) {
+        document.getElementById("shareUrlInput").select();
+      }
+    });
+
+    document.getElementById("instagramShare").addEventListener("click", async () => {
+      const url = publicTreeUrl();
+      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      alert("Link copied. Paste it into an Instagram Story Link sticker or DM.");
+    });
+
+    document.getElementById("newTreeBtn").addEventListener("click", () => {
+      const panel = document.getElementById("createTreePanel");
+      panel.hidden = !panel.hidden;
+    });
+
+    document.getElementById("saveTreeBtn").addEventListener("click", () => {
+      const rawSlug = document.getElementById("slugInput").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      const title = document.getElementById("titleInput").value.trim();
+      if (!rawSlug) return;
+      treeSlug = rawSlug;
+      const existing = loadTreeData();
+      if (title) existing.title = title;
+      saveTreeData(existing);
+
+      const url = new URL(window.location.href);
+      url.searchParams.set("tree", treeSlug);
+      history.replaceState({}, "", url.toString());
+      document.getElementById("createTreePanel").hidden = true;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
